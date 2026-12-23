@@ -15,3 +15,5 @@
 #import <Fpnn/FPNError.h>
 #import <RTVT/RTVTClient.h>
 #import <RTVT/RTVTAnswer.h>
+#import <RTVT/RTVTErrorCode.h>
+#import <RTVT/RTVTLanguageCode.h>

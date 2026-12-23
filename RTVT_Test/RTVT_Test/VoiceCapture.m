@@ -210,8 +210,11 @@ static OSStatus recordingCallback(void *inRefCon,
 //    @synchronized (self) {
         if (self.isRecodering == YES) {
             self.isRecodering = NO;
-            self.recoderData = [NSMutableData data];
             OSStatus status = AudioOutputUnitStop(self.recoderAudioUnit);
+            // 等正在处理的采集回调结束，再丢弃上一条流的残余音频。
+            @synchronized (self) {
+                [self.recoderData setLength:0];
+            }
             [VoiceCapture hasError:status file:__FILE__ line:__LINE__];
         }
 //    }

@@ -21,7 +21,8 @@
 
 @property(nonatomic,strong) AVAudioPlayer * _Nullable audioPlayer;
 @property(nonatomic,strong) NSArray *  langArray;
-@property(nonatomic,assign)int stopVoiceNumber;
+// 在主线程区分开流请求，断线后忽略上一条流的回调。
+@property(nonatomic,assign) NSUInteger streamGeneration;
 
 @property(nonatomic,strong)NSString * secretKey;
 @property(nonatomic,assign)int64_t projectId;
@@ -43,15 +44,37 @@
     self.projectId = 0;
     self.endpoint = @"rtvt.ilivedata.com:14001";
     // =================================================================
-    
-   
-    
-    if (self.projectId !=0 && [self.secretKey isEqualToString:@""] == NO) {
-        [self setUpUI];
+
+    NSURLComponents *address = [NSURLComponents componentsWithString:
+                                [@"tcp://" stringByAppendingString:self.endpoint ?: @""]];
+    NSInteger port = address.port.integerValue;
+    if (self.projectId <= 0 || ![GetToken isValidSecretKey:self.secretKey] ||
+        !address.host.length || port < 1 || port > 65535 || address.path.length ||
+        address.user || address.password || address.query || address.fragment) {
+        [self showConfigurationHint];
+        return;
     }
-    
+    [self setUpUI];
 }
 
+- (void)showConfigurationHint {
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    UILabel *hint = [[UILabel alloc] init];
+    hint.numberOfLines = 0;
+    hint.textAlignment = NSTextAlignmentCenter;
+    hint.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    hint.adjustsFontForContentSizeCategory = YES;
+    hint.text = @"请先配置 RTVT 测试项目\n\n"
+                 @"在 ViewController.mm 的 viewDidLoad 中填写有效的 projectId、secretKey 和 endpoint（主机名:端口），然后重新运行。";
+    hint.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:hint];
+    UILayoutGuide *guide = self.view.readableContentGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [hint.leadingAnchor constraintEqualToAnchor:guide.leadingAnchor],
+        [hint.trailingAnchor constraintEqualToAnchor:guide.trailingAnchor],
+        [hint.centerYAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.centerYAnchor]
+    ]];
+}
 
 #pragma mark click event
 -(void)_loginClick{
@@ -71,9 +94,12 @@
 
         }
         
+        NSDictionary *tokenDic = [GetToken getToken:self.secretKey pid:@(self.projectId).stringValue];
+        if (!tokenDic) {
+            [self showHudMessage:@"请检查 projectId 和 secretKey 配置" hideTime:3];
+            return;
+        }
         [self showLoadHud];
-        NSDictionary * tokenDic = [GetToken getToken:self.secretKey pid:[NSString stringWithFormat:@"%d",self.projectId]];
-        NSLog(@"tokenDic  %@",tokenDic);
         [self.client loginWithToken:[tokenDic valueForKey:@"token"]
                                  ts:[[tokenDic valueForKey:@"ts"] longLongValue]
                           success:^{
@@ -239,8 +265,10 @@
         return;
     }
     if (self.streamId == 0) {
-        
+        NSUInteger generation = ++self.streamGeneration;
         [self showLoadHud];
+        // attrs 可传 nil。传入字典时由 SDK 负责 JSON 序列化。
+        NSDictionary<NSString *, id> *attrs = @{@"scene": @"demo"};
         [self.client startStreamTranslateWithAsrResult:YES
                                           transResult:YES
                                            tempResult:YES
@@ -251,37 +279,26 @@
                                          destLanguage:self.destLanguageButton.titleLabel.text
                                        srcAltLanguage:@[]
                                             codecType:PCM
-                                            attribute:nil
+                                                attrs:attrs
                                               success:^(int64_t streamId) {
             
-            [self showHudMessage:[NSString stringWithFormat:@"获取streamId成功 id = %lld 开始测试",streamId] hideTime:2];
-            
-            @synchronized (self) {
-                
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    
-                    self.tmpResultString = @"";
-                    self.tmpTransResultString = @"";
-                    
-                    
-                    [self.recognizedResultArray removeAllObjects];
-                    [self.translatedResultArray removeAllObjects];
-                    [self.recognizedTableView reloadData];
-                    [self.translatedTableView reloadData];
-                    
-                    self.streamId = streamId;
-                    if (successCall) {
-                        successCall();
-                    }
-                    
-                });
-                
-            }
-            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (generation != self.streamGeneration) return;
+                [self showHudMessage:[NSString stringWithFormat:@"获取streamId成功 id = %lld 开始测试",streamId] hideTime:2];
+                self.tmpResultString = @"";
+                self.tmpTransResultString = @"";
+                [self.recognizedResultArray removeAllObjects];
+                [self.translatedResultArray removeAllObjects];
+                [self.recognizedTableView reloadData];
+                [self.translatedTableView reloadData];
+                self.streamId = streamId;
+                if (successCall) successCall();
+            });
         } fail:^(FPNError * _Nullable error) {
-            
-            [self showHudMessage:[NSString stringWithFormat:@"获取streamId fail %@",error.ex] hideTime:2];
-            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (generation != self.streamGeneration) return;
+                [self showHudMessage:[NSString stringWithFormat:@"获取streamId fail %@",error.ex] hideTime:2];
+            });
         }];
         
     }
@@ -328,46 +345,31 @@
     }];
     
 }
--(void)_startCapture{
-    
-    if(self.capture == nil){
-        
-        self.capture = [VoiceCapture new];
-        __weak typeof(self) weakself = self;
-        self.capture.pcmCall = ^(NSData * _Nonnull pcmData) {
-            
-            short * pcmDataArray = (short*)pcmData.bytes;
-            int64_t vadH = 0;
-            for (int i = 0 ; i < RTVFrameNumber_16000 * 1; i++) {
-                short pcmH = pcmDataArray[i];
-                vadH = vadH + pcmH * pcmH;
-            }
-//            if (vadH < 20000000) {//vad
-//                weakself.stopVoiceNumber = weakself.stopVoiceNumber + 1;
-//            }else{
-//                weakself.stopVoiceNumber = 0;
-//            }
-            
-//            if (weakself.stopVoiceNumber > 50) {
-//                return;
-//            }
-            
-            weakself.seq = weakself.seq + 1;
-            [weakself.client sendVoiceWithStreamId:weakself.streamId
-                                     voiceData:pcmData
-                                           seq:weakself.seq
-                                            ts:0
-                                       success:^{
-               
-            } fail:^(FPNError * _Nullable error) {
-               
-            }];
-            
-        };
-    }
-    
+- (void)_startCapture {
+    if (self.streamId == 0) return;
+    if (!self.capture) self.capture = [VoiceCapture new];
+
+    NSUInteger generation = self.streamGeneration;
+    int64_t streamId = self.streamId;
+    __weak typeof(self) weakSelf = self;
+    self.capture.pcmCall = ^(NSData *pcmData) {
+        // 在采集时记录时间，避免把排队等待时间计入音频时间戳。
+        int64_t timestamp = (int64_t)(NSDate.date.timeIntervalSince1970 * 1000);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            ViewController *controller = weakSelf;
+            if (!controller || generation != controller.streamGeneration ||
+                streamId != controller.streamId) return;
+            [controller.client sendVoiceWithStreamId:streamId
+                                           voiceData:pcmData
+                                                 seq:++controller.seq
+                                                  ts:timestamp
+                                             success:^{}
+                                                fail:^(FPNError * _Nullable error) {}];
+        });
+    };
     [self.capture startCapture];
 }
+
 -(void)_playVoice{
     
     NSString * filePath = [[NSBundle mainBundle] pathForResource:[NSString stringWithFormat:@"%@",self.srcLanguageButton.titleLabel.text] ofType:@"wav"];
@@ -405,17 +407,20 @@
     }
     
 }
--(void)_closeAll{
-    
-    
+- (void)_closeAll {
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self _endTimer];
-        [self.capture endCapture];
-        self.streamIdButton.backgroundColor = YS_Color_alpha(0x1b9fff,1);
-        self.streamIdButtonCapture.backgroundColor = YS_Color_alpha(0x1b9fff,1);
-        self.streamIdButton.userInteractionEnabled = YES;
-        self.streamIdButtonCapture.userInteractionEnabled = YES;
+        [self stopStreaming];
     });
+}
+
+- (void)stopStreaming {
+    self.streamGeneration++;
+    [self _endTimer];
+    [self.capture endCapture];
+    self.streamIdButton.backgroundColor = YS_Color_alpha(0x1b9fff,1);
+    self.streamIdButtonCapture.backgroundColor = YS_Color_alpha(0x1b9fff,1);
+    self.streamIdButton.userInteractionEnabled = YES;
+    self.streamIdButtonCapture.userInteractionEnabled = YES;
 }
 
 
@@ -462,8 +467,6 @@
                   
                    
     
-    NSLog(@"翻译临时结果 ===== %@ ===== %@",result,language);
-        
     dispatch_async(dispatch_get_main_queue(), ^{
 
         
@@ -513,8 +516,6 @@
                                  recTs:(int64_t)recTs
                                 taskId:(int64_t)taskId{
     
-    NSLog(@"识别临时结果 ===== %@ ===== %@",result,language);
-    
     dispatch_async(dispatch_get_main_queue(), ^{
 
             self.tmpResultString = result;
@@ -556,7 +557,7 @@
     dispatch_async(dispatch_get_main_queue(), ^{
         
         [self showHudMessage:@"重连中" hideTime:99999];
-        [self _endTimer];
+        [self stopStreaming];
         
     });
     
@@ -590,7 +591,7 @@
     dispatch_async(dispatch_get_main_queue(), ^{
         
         [self showHudMessage:@"连接已中断" hideTime:2];
-        [self _endTimer];
+        [self stopStreaming];
         
     });
     NSLog(@"%s ",__FUNCTION__);

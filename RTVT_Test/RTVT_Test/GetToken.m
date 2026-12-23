@@ -44,16 +44,27 @@
 //    }
     return HMAC;
 }
-+ (NSString *)base64DecodingString:(NSString*)key {
++ (nullable NSString *)decodedSecret:(NSString *)key {
+    if (!key.length) return nil;
     NSData *data = [[NSData alloc] initWithBase64EncodedString:key options:0];
-    return [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    if (!data.length) return nil;
+    NSString *secret = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
+    // 签名使用 ASCII C 字符串，不能接受无法转换或含内嵌空字符的密钥。
+    const char *bytes = [secret cStringUsingEncoding:NSASCIIStringEncoding];
+    if (!bytes || strlen(bytes) != data.length) return nil;
+    return secret;
 }
-+(NSDictionary*)getToken:(NSString*)key pid:(NSString*)pid{
-    
-    NSString * secert = [GetToken base64DecodingString:key];
+
++ (BOOL)isValidSecretKey:(NSString *)key {
+    return [self decodedSecret:key] != nil;
+}
+
++ (nullable NSDictionary *)getToken:(NSString *)key pid:(NSString *)pid {
+    NSString *secret = [self decodedSecret:key];
+    if (!secret || !pid.length) return nil;
     NSString * time = [NSString stringWithFormat:@"%@",[NSNumber numberWithLongLong:[[NSDate date] timeIntervalSince1970]]];
     NSString * source_step1 = [NSString stringWithFormat:@"%@:%@",pid,time];
-    NSData * h256Data_step2 = [GetToken hmacSHA256WithSecret:secert content:source_step1];
+    NSData * h256Data_step2 = [GetToken hmacSHA256WithSecret:secret content:source_step1];
     NSString * base64Result = [h256Data_step2 base64EncodedStringWithOptions:0];
     return @{@"ts":time,@"token":base64Result};
     

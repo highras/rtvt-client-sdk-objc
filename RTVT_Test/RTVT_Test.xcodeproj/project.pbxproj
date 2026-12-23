@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D60C50FBD13C5BA6CD44B401 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D60C50FBD13C5BA6CD44B402 /* PrivacyInfo.xcprivacy */; };
 		560E62C12AFC73200046F440 /* pt.pcm in Resources */ = {isa = PBXBuildFile; fileRef = 560E62BF2AFC73200046F440 /* pt.pcm */; };
 		560E62C22AFC73200046F440 /* pt.wav in Resources */ = {isa = PBXBuildFile; fileRef = 560E62C02AFC73200046F440 /* pt.wav */; };
 		561D3AC828A0BE8900FEDE63 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 561D3AC728A0BE8900FEDE63 /* AppDelegate.m */; };
@@ -77,6 +78,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D60C50FBD13C5BA6CD44B402 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		560E62BF2AFC73200046F440 /* pt.pcm */ = {isa = PBXFileReference; lastKnownFileType = file; path = pt.pcm; sourceTree = "<group>"; };
 		560E62C02AFC73200046F440 /* pt.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pt.wav; sourceTree = "<group>"; };
 		561D3AC328A0BE8900FEDE63 /* RTVT_Test.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RTVT_Test.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -253,6 +255,7 @@
 				561D3AD228A0BE8B00FEDE63 /* Assets.xcassets */,
 				561D3AD428A0BE8B00FEDE63 /* LaunchScreen.storyboard */,
 				561D3AD728A0BE8B00FEDE63 /* Info.plist */,
+				D60C50FBD13C5BA6CD44B402 /* PrivacyInfo.xcprivacy */,
 				561D3AD828A0BE8B00FEDE63 /* main.m */,
 			);
 			path = RTVT_Test;
@@ -442,6 +445,7 @@
 				56C292EF29D696220008254C /* id.wav in Resources */,
 				56218BE829D6DFC000A7793E /* ms.wav in Resources */,
 				561D3AD628A0BE8B00FEDE63 /* LaunchScreen.storyboard in Resources */,
+				D60C50FBD13C5BA6CD44B401 /* PrivacyInfo.xcprivacy in Resources */,
 				56218BDB29D6DF9500A7793E /* ms.pcm in Resources */,
 				561D3AD328A0BE8B00FEDE63 /* Assets.xcassets in Resources */,
 				56638B2529DA8BEF00452929 /* ar.wav in Resources */,
@@ -661,8 +665,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1.04;
-				DEVELOPMENT_TEAM = 85Q2285229;
+				CURRENT_PROJECT_VERSION = 1.05;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
@@ -675,12 +678,12 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.5;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ys.rtvt;
@@ -699,8 +702,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1.04;
-				DEVELOPMENT_TEAM = 85Q2285229;
+				CURRENT_PROJECT_VERSION = 1.05;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
@@ -713,12 +715,12 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.5;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ys.rtvt;
@@ -737,7 +739,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 85Q2285229;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 1.0;
@@ -755,7 +756,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 85Q2285229;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				MARKETING_VERSION = 1.0;
@@ -772,7 +772,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 85Q2285229;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "YS.RTVT-TestUITests";
@@ -788,7 +787,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 85Q2285229;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "YS.RTVT-TestUITests";

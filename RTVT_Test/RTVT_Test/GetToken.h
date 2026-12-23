@@ -10,7 +10,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface GetToken : NSObject
-+(NSDictionary*)getToken:(NSString*)key pid:(NSString*)pid;
++ (BOOL)isValidSecretKey:(NSString *)key;
++ (nullable NSDictionary *)getToken:(NSString *)key pid:(NSString *)pid;
 
 @end
 

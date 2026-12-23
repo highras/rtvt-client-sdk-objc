@@ -1,6 +1,5 @@
-      
-
-      TranslateLang（翻译）      languageCode （语音识别）    Language
+/*
+TranslateLang（翻译）      languageCode （语音识别）    Language
       ar                        ar-EG                     Arabic (Egypt)
                                 ar-SA                     Arabic (Saudi Arabia)
                                 ar-AE                     Arabic (UAE)
@@ -50,4 +49,4 @@
 
       th                        th-TH                     Thai (Thailand)
       tr                        tr-TR                     Turkish (Turkey)
-
+*/
